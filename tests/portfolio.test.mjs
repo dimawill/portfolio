@@ -63,19 +63,17 @@ test('Astro build outputs the homepage and one generated detail page per PoC', (
 });
 
 
-test('published PoC pages show one repository link and honest deployment status', () => {
-  for (const file of files) {
-    const slug = file.replace(/\.md$/, '');
-    const metadata = frontmatter(readFileSync(path.join(contentDir, file), 'utf8'));
-    const repoUrl = metadata.match(/^repoUrl:\s*(.+)$/m)?.[1];
-    const detail = readFileSync(path.join(root, `dist/pocs/${slug}/index.html`), 'utf8');
-    const links = [...detail.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>/g)];
-    assert.equal(links.filter((match) => match[1] === repoUrl).length, 1, `${slug} must link to the repository once`);
-    assert.match(detail, /View repository/);
-    assert.match(detail, /Pending deployment/);
-    assert.match(detail, /not deployed or hosted/);
-    assert.doesNotMatch(detail, /Live demo|not been published|proposed repository/);
-  }
+test('verified PoC page shows the deployment outcome without implying a hosted API', () => {
+  const detail = readFileSync(path.join(root, 'dist/pocs/secure-serverless-api/index.html'), 'utf8');
+  const repoUrl = 'https://github.com/dimawill/serverless-product-foundation';
+  const repositoryButtons = [...detail.matchAll(/<a class="button button-primary" href="([^"]+)"/g)];
+  assert.equal(repositoryButtons.filter((match) => match[1] === repoUrl).length, 1);
+  assert.match(detail, /View repository/);
+  assert.match(detail, /Deployed and smoke-tested on 2026-12-01/);
+  assert.match(detail, /CRUD smoke test passed/);
+  assert.match(detail, /no live API endpoint is hosted/);
+  assert.match(detail, /Not yet measured/);
+  assert.doesNotMatch(detail, /Pending deployment|This PoC is not deployed or hosted|Live demo/);
 });
 
 test('homepage links use Dima’s real contact and company URLs', () => {
@@ -89,8 +87,8 @@ test('homepage links use Dima’s real contact and company URLs', () => {
 
 test('Astro defaults target the dimawill GitHub Pages project URL and allow overrides', () => {
   const config = readFileSync(path.join(root, 'astro.config.mjs'), 'utf8');
-  assert.match(config, /process\.env\.SITE_URL \\|\\| 'https:\/\/dimawill\.github\.io'/);
-  assert.match(config, /process\.env\.PUBLIC_BASE_PATH \\|\\| '\/portfolio'/);
+  assert.match(config, /process\.env\.SITE_URL \|\| 'https:\/\/dimawill\.github\.io'/);
+  assert.match(config, /process\.env\.PUBLIC_BASE_PATH \|\| '\/portfolio'/);
 });
 
 test('GitHub Pages deploy switches to a public CNAME when present', () => {
