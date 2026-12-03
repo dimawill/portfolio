@@ -21,6 +21,8 @@ Show a repeatable starting point for a small multi-user API with authenticated r
 
 ## Architecture
 
+![Architecture diagram of the serverless notes API on AWS: Cognito, API Gateway, Lambda, DynamoDB, CloudWatch and X-Ray](https://portfolio.cloudheightsolutions.com/images/PoC%201%20SERVERLESS%20notes%20API%20on%20AWS%20copy.png)
+
 AWS CDK provisions a Cognito user pool and public CLI app client, a Cognito-authorized API Gateway REST API, a Node.js 22 Lambda for notes CRUD and an on-demand DynamoDB table keyed by JWT `sub` with PITR. Includes CloudWatch alarms and bounded log retention, X-Ray tracing, per-stage throttling, a manual OIDC-based GitHub Actions deploy path and tests. [Architecture SVG](https://raw.githubusercontent.com/dimawill/serverless-product-foundation/main/images/serverless-foundation.svg). WAF is intentionally optional because it has recurring costs.
 
 ## Results
