@@ -12,6 +12,7 @@ awsServices:
 repoUrl: https://github.com/dimawill/sagemaker-mlops-pipeline
 demoUrl: https://github.com/dimawill/sagemaker-mlops-pipeline
 image: /images/ml-mlops-pipeline.svg
+cover: /images/architecture-poc3.png
 date: 2026-11-18
 ---
 
