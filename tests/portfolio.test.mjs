@@ -80,7 +80,12 @@ test('PoC covers use architecture diagrams once and homepage cards keep SVG illu
     assert.ok(existsSync(path.join(root, 'public', decodeURIComponent(cover.slice(1)))));
     assert.doesNotMatch(source.split('## Architecture')[1].split('## Results')[0], /!\[[^\]]*\]\([^)]*\)/);
     const detail = readFileSync(path.join(root, `dist/pocs/${slug}/index.html`), 'utf8');
-    assert.ok(detail.includes(`<div class="poc-cover"><img src="${prefix}${cover.slice(1)}"`));
+    const coverMarkup = detail.match(/<div class="poc-cover">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(coverMarkup, `${slug} is missing its cover`);
+    const imageUrl = `${prefix}${cover.slice(1)}`;
+    assert.ok(coverMarkup.includes(`<a href="${imageUrl}" target="_blank" rel="noopener" aria-label="Open the architecture diagram full size in a new tab"><img src="${imageUrl}"`), `${slug} diagram must link to itself`);
+    assert.ok(coverMarkup.includes(`alt="Architecture diagram for `), `${slug} needs descriptive diagram alt text`);
+    assert.ok(detail.includes('Click the diagram to open it full size. <a href="' + imageUrl + '" target="_blank" rel="noopener">Open full size <span aria-hidden="true">↗</span></a>'), `${slug} needs a full-size caption link`);
     assert.equal(detail.match(/<img[^>]+architecture-poc[234]\.png|<img[^>]+PoC%201%20SERVERLESS%20notes%20API%20on%20AWS%20copy\.png/g)?.length, 1);
     const card = homepage.match(new RegExp(`<a class="project-card" href="[^"]*/pocs/${slug}/">([\\s\\S]*?)<\/a>`))?.[1];
     assert.ok(card?.includes(`${metadata.match(/^image:\s*(.+)$/m)?.[1]}`), `${slug} card should use the SVG image field`);
