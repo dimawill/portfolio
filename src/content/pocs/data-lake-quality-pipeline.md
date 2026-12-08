@@ -12,6 +12,7 @@ awsServices:
 repoUrl: https://github.com/dimawill/data-lake-quality-pipeline
 demoUrl: https://github.com/dimawill/data-lake-quality-pipeline
 image: /images/data-lake-quality.svg
+cover: /images/architecture-poc2.png
 date: 2026-11-18
 ---
 
