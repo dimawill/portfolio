@@ -12,6 +12,7 @@ awsServices:
 repoUrl: https://github.com/dimawill/bedrock-rag-assistant
 demoUrl: https://github.com/dimawill/bedrock-rag-assistant
 image: /images/genai-rag-assistant.svg
+cover: /images/architecture-poc4.png
 date: 2026-11-18
 ---
 
