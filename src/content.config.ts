@@ -12,6 +12,7 @@ const pocs = defineCollection({
     repoUrl: z.url(),
     demoUrl: z.url(),
     image: z.string(),
+    cover: z.string().optional(),
     date: z.coerce.date(),
   }),
 });
