@@ -52,7 +52,7 @@ test('Astro build outputs the homepage and one generated detail page per PoC', (
   for (const file of files) {
     const slug = file.replace(/\.md$/, '');
     const detail = readFileSync(path.join(root, `dist/pocs/${slug}/index.html`), 'utf8');
-    const card = homepage.match(new RegExp(`<a class="project-card" href="[^"]*/pocs/${slug}/">([\\s\\S]*?)<\\/a>`))?.[1];
+    const card = homepage.match(new RegExp(`<a class="project-card" href="[^"]*/pocs/${slug}/">([\\s\\S]*?)<\/a>`))?.[1];
     assert.ok(card, `${file} has no homepage card`);
     assert.doesNotMatch(detail, /PLACEHOLDER POC/);
     assert.doesNotMatch(card, /PLACEHOLDER POC/);
@@ -62,6 +62,30 @@ test('Astro build outputs the homepage and one generated detail page per PoC', (
   }
 });
 
+
+test('PoC covers use architecture diagrams once and homepage cards keep SVG illustrations', () => {
+  const covers = {
+    'secure-serverless-api': '/images/PoC%201%20SERVERLESS%20notes%20API%20on%20AWS%20copy.png',
+    'data-lake-quality-pipeline': '/images/architecture-poc2.png',
+    'sagemaker-mlops-pipeline': '/images/architecture-poc3.png',
+    'bedrock-rag-assistant': '/images/architecture-poc4.png',
+  };
+  const homepage = readFileSync(path.join(root, 'dist/index.html'), 'utf8');
+  const base = process.env.PUBLIC_BASE_PATH || '/portfolio';
+  const prefix = `${base.replace(/\/$/, '')}/`;
+  for (const [slug, cover] of Object.entries(covers)) {
+    const source = readFileSync(path.join(contentDir, `${slug}.md`), 'utf8');
+    const metadata = frontmatter(source);
+    assert.equal(metadata.match(/^cover:\s*(.+)$/m)?.[1], cover);
+    assert.ok(existsSync(path.join(root, 'public', decodeURIComponent(cover.slice(1)))));
+    assert.doesNotMatch(source.split('## Architecture')[1].split('## Results')[0], /!\[[^\]]*\]\([^)]*\)/);
+    const detail = readFileSync(path.join(root, `dist/pocs/${slug}/index.html`), 'utf8');
+    assert.ok(detail.includes(`<div class="poc-cover"><img src="${prefix}${cover.slice(1)}"`));
+    assert.equal(detail.match(/<img[^>]+architecture-poc[234]\.png|<img[^>]+PoC%201%20SERVERLESS%20notes%20API%20on%20AWS%20copy\.png/g)?.length, 1);
+    const card = homepage.match(new RegExp(`<a class="project-card" href="[^"]*/pocs/${slug}/">([\\s\\S]*?)<\/a>`))?.[1];
+    assert.ok(card?.includes(`${metadata.match(/^image:\s*(.+)$/m)?.[1]}`), `${slug} card should use the SVG image field`);
+  }
+});
 
 test('verified PoC page shows the deployment outcome without implying a hosted API', () => {
   const detail = readFileSync(path.join(root, 'dist/pocs/secure-serverless-api/index.html'), 'utf8');
