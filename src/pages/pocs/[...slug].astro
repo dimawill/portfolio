@@ -16,13 +16,23 @@ const categories = {
 };
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 const cover = poc.data.cover ?? poc.data.image;
+const coverUrl = `${base}${cover.replace(/^\//, '')}`;
 ---
 <BaseLayout title={poc.data.title} description={poc.data.summary}>
   <article class="poc-page shell">
     <a class="back-link" href={`${base}#work`}><span aria-hidden="true">←</span> Back to selected work</a>
     <div class="poc-hero">
       <div class="poc-title-block"><p class="eyebrow">{categories[poc.data.category]} {poc.body?.includes('Placeholder PoC:') && <><span class="eyebrow-separator">/</span> <span class="placeholder-tag inline-tag">PLACEHOLDER POC</span></>}</p><h1>{poc.data.title}</h1><p class="poc-summary">{poc.data.summary}</p><div class="poc-links"><a class="button button-primary" href={poc.data.repoUrl} target="_blank" rel="noreferrer">View repository <span>↗</span></a>{poc.data.demoUrl !== poc.data.repoUrl && <a class="text-link" href={poc.data.demoUrl} target="_blank" rel="noreferrer">Live demo <span>↗</span></a>}</div></div>
-      <div class="poc-cover"><img src={`${base}${cover.replace(/^\//, '')}`} alt={`${poc.data.cover ? 'AWS architecture diagram' : 'Illustration'} for ${poc.data.title}`} /></div>
+      <div class="poc-cover-block">
+        <div class="poc-cover">
+          {poc.data.cover ? (
+            <a href={coverUrl} target="_blank" rel="noopener" aria-label="Open the architecture diagram full size in a new tab"><img src={coverUrl} alt={`Architecture diagram for ${poc.data.title}`} /></a>
+          ) : (
+            <img src={coverUrl} alt={`Illustration for ${poc.data.title}`} />
+          )}
+        </div>
+        {poc.data.cover && <p class="poc-cover-caption">Click the diagram to open it full size. <a href={coverUrl} target="_blank" rel="noopener">Open full size <span aria-hidden="true">↗</span></a></p>}
+      </div>
     </div>
     <div class="poc-meta"><div><span>DATE</span><strong>{poc.data.date.toLocaleDateString('en', { year: 'numeric', month: 'long' })}</strong></div><div><span>BUILT WITH</span><div class="tag-row">{poc.data.awsServices.map((service) => <span>{service}</span>)}</div></div></div>
     <div class="poc-body"><aside><p>PROJECT NOTES</p><span>A focused experiment exploring practical cloud patterns.</span></aside><div class="markdown-content"><Content /></div></div>
