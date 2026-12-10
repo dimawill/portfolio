@@ -69,6 +69,7 @@ test('PoC covers use architecture diagrams once and homepage cards keep SVG illu
     'data-lake-quality-pipeline': '/images/architecture-poc2.png',
     'sagemaker-mlops-pipeline': '/images/architecture-poc3.png',
     'bedrock-rag-assistant': '/images/architecture-poc4.png',
+    'realtime-payments-pipeline': '/images/architecture-poc5.png',
   };
   const homepage = readFileSync(path.join(root, 'dist/index.html'), 'utf8');
   const base = process.env.PUBLIC_BASE_PATH || '/portfolio';
@@ -86,7 +87,7 @@ test('PoC covers use architecture diagrams once and homepage cards keep SVG illu
     assert.ok(coverMarkup.includes(`<a href="${imageUrl}" target="_blank" rel="noopener" aria-label="Open the architecture diagram full size in a new tab"><img src="${imageUrl}"`), `${slug} diagram must link to itself`);
     assert.ok(coverMarkup.includes(`alt="Architecture diagram for `), `${slug} needs descriptive diagram alt text`);
     assert.ok(detail.includes('Click the diagram to open it full size. <a href="' + imageUrl + '" target="_blank" rel="noopener">Open full size <span aria-hidden="true">↗</span></a>'), `${slug} needs a full-size caption link`);
-    assert.equal(detail.match(/<img[^>]+architecture-poc[234]\.png|<img[^>]+PoC%201%20SERVERLESS%20notes%20API%20on%20AWS%20copy\.png/g)?.length, 1);
+    assert.equal(detail.match(/<img[^>]+architecture-poc[2345]\.png|<img[^>]+PoC%201%20SERVERLESS%20notes%20API%20on%20AWS%20copy\.png/g)?.length, 1);
     const card = homepage.match(new RegExp(`<a class="project-card" href="[^"]*/pocs/${slug}/">([\\s\\S]*?)<\/a>`))?.[1];
     assert.ok(card?.includes(`${metadata.match(/^image:\s*(.+)$/m)?.[1]}`), `${slug} card should use the SVG image field`);
   }
