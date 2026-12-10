@@ -22,8 +22,22 @@ Show how a repeatable training workflow can reject weak forecasts before publica
 
 ## Architecture
 
-CDK provisions encrypted private input/artifact S3 buckets, a Step Functions state machine, SageMaker XGBoost training and batch evaluation, a Lambda held-out RMSE gate, SageMaker Model Registry, and failure/timeout alarms. An execution can request a second batch transform; a separate CDK flag enables real-time endpoint creation and data capture, default OFF. The Python preparation/metric scripts, tests, architecture diagram and manual OIDC workflow are in the repository. The code repository is published on GitHub. This PoC is not deployed or hosted; there is no live demo.
+CDK provisions encrypted private input/artifact S3 buckets, a Step Functions state machine, SageMaker XGBoost training and batch evaluation, a Lambda held-out RMSE gate, SageMaker Model Registry, and failure/timeout alarms. An execution can request a second batch transform; a separate CDK flag enables real-time endpoint creation and data capture, default OFF. The Python preparation/metric scripts, tests, architecture diagram and manual OIDC workflow are in the repository. The code repository is published on GitHub. The dev stack was deployed and tested, then destroyed after testing; there is no live demo or hosted AWS resource.
 
 ## Results
 
-**Pending deployment.** Local tests and CloudFormation synthesis demonstrate intended configuration only. No live model accuracy, latency, cost, or SageMaker integration result has been measured. A deployment needs an approved AWS sandbox and teardown review first.
+**Deployed and tested on 2026-12-10 (dev stack, eu-west-2).**
+
+- `DemandForecastMlops-dev` deployed to a sandbox account in about 82 seconds. One successful end-to-end Step Functions run took about 7 minutes 20 seconds: Lambda data prep → SageMaker XGBoost training on one `ml.m5.large` → held-out batch transform → RMSE gate → Model Registry.
+- Held-out RMSE was **2.66** against the gate threshold of **15** (`passed: true`); the registry showed model version **1**, status **Approved**. This was **synthetic data** (240 generated demand days, chronological 70/15/15 split): it verifies the pipeline and gate, **not** business results or real-world forecasting accuracy.
+- Optional batch inference was off (`runBatch: false`); no real-time endpoint was created. Six CDK assertion tests passed. The dev stack is destroyed after testing; no live resources are hosted.
+
+**What deploying taught me:**
+
+- The workflow role needed `sagemaker:AddTags`; without it, training-job creation failed.
+- Model Registry IAM permission and the registration Lambda setting needed the package group's plain name rather than its full ARN; registration was denied until corrected.
+- The register function needed read access to the trained model under `models/`; without it, `CreateModelPackage` failed validation.
+
+Three earlier executions failed, one for each issue, before the fourth succeeded; each failed run cost only pence. All three fixes were verified by the successful run.
+
+**Not yet measured:** exact cost, optional batch inference, real-time endpoint, Model Monitor, prod stage, or accuracy on real (non-synthetic) data.
